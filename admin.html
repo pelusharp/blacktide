@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Blacktide · Editor de contenido</title>
+<style>
+  /* Lleva sus propios estilos para funcionar aunque cambies el tema de la web. */
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #06090c; color: #e6eff2; font: 16px/1.5 system-ui, sans-serif; }
+  main { width: min(820px, 100% - 2rem); margin: 0 auto; padding: 1.5rem 0 5rem; }
+  h1 { margin: 0 0 .25rem; font-family: Georgia, serif; }
+  .suave { color: #9db2bb; }
+  button, .archivo { font: inherit; cursor: pointer; border: 1px solid #2b4f5c; background: #0e1b22; color: #e6eff2; border-radius: 8px; padding: .45rem .9rem; }
+  button.principal { background: #6fe3e6; color: #041014; border-color: #6fe3e6; font-weight: 600; }
+  button.borrar { color: #ff9c9c; }
+  button:disabled { opacity: .4; cursor: default; }
+  .fila { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
+  .pestanas button[aria-pressed="true"] { border-color: #d6b25e; color: #d6b25e; }
+  label { display: block; margin: .8rem 0 .2rem; font-weight: 600; }
+  input, textarea, select { width: 100%; font: inherit; color: #e6eff2; background: #06090c; border: 1px solid #2b4f5c; border-radius: 8px; padding: .5rem .65rem; }
+  input[type=color] { width: 4rem; height: 2.4rem; padding: .2rem; }
+  textarea { min-height: 5rem; resize: vertical; }
+  fieldset { border: 1px solid #1d3640; border-radius: 10px; margin: 1rem 0; padding: .25rem 1rem 1rem; min-width: 0; }
+  legend { color: #d6b25e; font-weight: 600; padding: 0 .4rem; }
+  details { border: 1px solid #1d3640; background: #0a1318; border-radius: 10px; margin: .5rem 0; padding: 0 .9rem; }
+  summary { cursor: pointer; padding: .7rem 0; font-weight: 600; overflow-wrap: anywhere; }
+  .par { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; margin-bottom: .4rem; }
+  #mensaje { border: 1px solid #d6b25e; border-radius: 8px; padding: .75rem 1rem; white-space: pre-line; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Editor de Blacktide</h1>
+  <p class="suave">Funciona en tu ordenador, sin internet. No cambia la web por sí solo: descarga el archivo y sustitúyelo en la carpeta <b>content</b>.</p>
+
+  <nav class="fila pestanas" id="pestanas"></nav>
+
+  <div class="fila">
+    <label class="archivo" style="margin:0">1. Abrir archivo .json
+      <input type="file" id="abrir" accept=".json,application/json" multiple hidden>
+    </label>
+    <button type="button" id="descargar" class="principal">2. Descargar JSON actualizado</button>
+    <button type="button" id="vacio">Empezar desde cero</button>
+  </div>
+
+  <p id="mensaje" role="status" hidden></p>
+  <div id="editor"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Qué campos tiene cada archivo ---------- */
+  var T = function (k, n, extra) { return Object.assign({ k: k, n: n, t: "texto" }, extra || {}); };
+  var L = function (k, n) { return { k: k, n: n, t: "largo" }; };
+  var G = function (k, n, campos) { return { k: k, n: n, t: "grupo", campos: campos }; };
+  var LISTA = function (k, n, titulo, campos, alPrincipio) { return { k: k, n: n, t: "lista", titulo: titulo, campos: campos, alPrincipio: alPrincipio }; };
+  var seccion = function (k, n) { return G(k, n, [T("titulo", "Título"), T("subtitulo", "Subtítulo")]); };
+
+  var ARCHIVOS = {
+    noticias: { nombre: "Noticias", campos: [
+      LISTA("noticias", "Noticias", "titulo", [
+        T("titulo", "Título", { req: true }),
+        { k: "fecha", n: "Fecha", t: "fecha", req: true },
+        T("version", "Versión (ej. 0.4.1)"),
+        { k: "etiquetas", n: "Etiquetas (una por línea)", t: "lineas" },
+        L("resumen", "Resumen"),
+        { k: "cambios", n: "Cambios (uno por línea)", t: "lineas" },
+        T("imagen", "Imagen (ej. img/parche.png, opcional)")
+      ], true)
+    ]},
+    wiki: { nombre: "Wiki", campos: [
+      LISTA("entradas", "Entradas", "nombre", [
+        T("nombre", "Nombre", { req: true }),
+        { k: "categoria", n: "Categoría", t: "opcion", de: "categorias", req: true },
+        { k: "rareza", n: "Rareza (opcional)", t: "opcion", de: "rarezas" },
+        L("descripcion", "Descripción"),
+        { k: "estadisticas", n: "Estadísticas", t: "pares" },
+        T("codigo", "Código canjeable (opcional)"),
+        T("imagen", "Imagen (ej. img/arpon.png, opcional)")
+      ], true),
+      { k: "categorias", n: "Categorías (una por línea)", t: "lineas" },
+      LISTA("rarezas", "Rarezas", "nombre", [T("nombre", "Nombre", { req: true }), { k: "color", n: "Color", t: "color" }])
+    ]},
+    faq: { nombre: "FAQ", campos: [
+      LISTA("preguntas", "Preguntas", "pregunta", [T("pregunta", "Pregunta", { req: true }), L("respuesta", "Respuesta")])
+    ]},
+    config: { nombre: "Textos y enlaces", campos: [
+      T("nombre", "Nombre del juego", { req: true }),
+      T("eslogan", "Eslogan"),
+      T("enlaceRoblox", "Enlace al juego en Roblox", { req: true }),
+      T("tituloPestana", "Título de la pestaña"),
+      T("descripcion", "Descripción corta del proyecto"),
+      G("imagenes", "Imágenes", [T("logo", "Logo"), T("banner", "Banner principal"), T("bannerTexto", "Descripción del banner")]),
+      G("hero", "Portada", [T("etiqueta", "Texto pequeño superior"), L("descripcion", "Descripción"), T("botonJugar", "Botón de jugar"), T("botonNoticias", "Botón de novedades")]),
+      LISTA("redes", "Redes sociales", "nombre", [T("nombre", "Nombre", { req: true }), T("url", "Enlace"), T("descripcion", "Descripción")]),
+      G("menu", "Menú", [T("inicio", "Inicio"), T("noticias", "Noticias"), T("wiki", "Wiki"), T("faq", "FAQ"), T("comunidad", "Comunidad")]),
+      G("secciones", "Títulos de las secciones", [seccion("noticias", "Noticias"), seccion("wiki", "Wiki"), seccion("faq", "FAQ"), seccion("comunidad", "Comunidad")]),
+      G("textos", "Textos pequeños y botones", [T("menuMovil", "Botón de menú en móvil"), T("buscador", "Texto del buscador"), T("todas", "Filtro «Todas»"), T("sinResultados", "Sin resultados"), T("resultados", "Palabra del contador"), T("verAnteriores", "Ver parches anteriores"), T("version", "Palabra «Versión»"), T("codigo", "Palabra «Código»"), T("copiar", "Copiar"), T("copiado", "Copiado")]),
+      L("avisoLegal", "Aviso legal"),
+      T("pie", "Texto del pie")
+    ]}
+  };
+
+  var actual = "noticias";
+  var datos = {};        // contenido cargado de cada archivo
+  var pendiente = {};    // archivos con cambios sin descargar
+
+  function crear(etiqueta, texto, clase) {
+    var el = document.createElement(etiqueta);
+    if (texto !== undefined) el.textContent = texto;
+    if (clase) el.className = clase;
+    return el;
+  }
+  function boton(texto, accion, clase) {
+    var b = crear("button", texto, clase);
+    b.type = "button";
+    b.onclick = accion;
+    return b;
+  }
+  function mensaje(texto) {
+    $("mensaje").textContent = texto || "";
+    $("mensaje").hidden = !texto;
+  }
+
+  /* ---------- Borrador automático ---------- */
+  function guardarBorrador() {
+    try { localStorage.setItem("blacktide-borrador", JSON.stringify({ datos: datos, pendiente: pendiente })); } catch (e) {}
+  }
+  function cambio() { pendiente[actual] = true; guardarBorrador(); }
+  window.addEventListener("beforeunload", function (e) {
+    if (Object.keys(pendiente).length) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  /* ---------- Formularios ---------- */
+  var contador = 0;
+  function etiquetado(campo, control) {
+    var caja = crear("div");
+    var label = crear("label", campo.n + (campo.req ? " *" : ""));
+    control.id = "c" + (++contador);
+    label.htmlFor = control.id;
+    caja.append(label, control);
+    return caja;
+  }
+
+  function opciones(nombre) {
+    var lista = (datos.wiki && datos.wiki[nombre]) || [];
+    return lista.map(function (x) { return typeof x === "string" ? x : x.nombre; });
+  }
+
+  function pintarCampo(campo, obj) {
+    var k = campo.k, el;
+
+    if (campo.t === "grupo") {
+      if (!obj[k]) obj[k] = {};
+      var fs = crear("fieldset");
+      fs.append(crear("legend", campo.n));
+      campo.campos.forEach(function (c) { fs.append(pintarCampo(c, obj[k])); });
+      return fs;
+    }
+    if (campo.t === "lista") return pintarLista(campo, obj);
+    if (campo.t === "pares") return pintarPares(campo, obj);
+
+    if (campo.t === "largo" || campo.t === "lineas") {
+      el = crear("textarea");
+      el.value = campo.t === "lineas" ? (obj[k] || []).join("\n") : (obj[k] || "");
+    } else if (campo.t === "opcion") {
+      el = crear("select");
+      var lista = [""].concat(opciones(campo.de));
+      if (obj[k] && lista.indexOf(obj[k]) === -1) lista.push(obj[k]);
+      lista.forEach(function (o) {
+        var op = crear("option", o || "— elegir —");
+        op.value = o;
+        el.append(op);
+      });
+      el.value = obj[k] || "";
+    } else {
+      el = crear("input");
+      el.type = campo.t === "fecha" ? "date" : campo.t === "color" ? "color" : "text";
+      el.value = obj[k] || (campo.t === "color" ? "#9fb3bd" : "");
+    }
+
+    el.addEventListener("input", function () {
+      obj[k] = campo.t === "lineas"
+        ? el.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean)
+        : el.value;
+      cambio();
+    });
+    return etiquetado(campo, el);
+  }
+
+  function pintarPares(campo, obj) {
+    if (!obj[campo.k]) obj[campo.k] = [];
+    var lista = obj[campo.k];
+    var fs = crear("fieldset");
+    function repintar() {
+      fs.replaceChildren(crear("legend", campo.n));
+      lista.forEach(function (par, i) {
+        var fila = crear("div", undefined, "par");
+        [["nombre", "Nombre (ej. Daño)"], ["valor", "Valor (ej. 20)"]].forEach(function (p) {
+          var input = crear("input");
+          input.placeholder = p[1];
+          input.setAttribute("aria-label", p[1]);
+          input.value = par[p[0]] || "";
+          input.oninput = function () { par[p[0]] = input.value; cambio(); };
+          fila.append(input);
+        });
+        fila.append(boton("✕", function () { lista.splice(i, 1); cambio(); repintar(); }, "borrar"));
+        fs.append(fila);
+      });
+      fs.append(boton("+ Añadir estadística", function () { lista.push({ nombre: "", valor: "" }); cambio(); repintar(); }));
+    }
+    repintar();
+    return fs;
+  }
+
+  function pintarLista(campo, obj) {
+    if (!obj[campo.k]) obj[campo.k] = [];
+    var lista = obj[campo.k];
+    var fs = crear("fieldset");
+    var abierto = null;
+
+    function mover(i, salto) {
+      var x = lista.splice(i, 1)[0];
+      lista.splice(i + salto, 0, x);
+      abierto = x; cambio(); repintar();
+    }
+
+    function repintar() {
+      fs.replaceChildren(crear("legend", campo.n + " (" + lista.length + ")"));
+      fs.append(boton("+ Añadir", function () {
+        var nuevo = {};
+        campo.campos.forEach(function (c) {
+          nuevo[c.k] = (c.t === "lineas" || c.t === "pares") ? [] : "";
+          if (c.t === "color") nuevo[c.k] = "#9fb3bd";
+          if (c.t === "fecha") {
+            var h = new Date();
+            nuevo[c.k] = new Date(h - h.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+          }
+        });
+        if (campo.alPrincipio) lista.unshift(nuevo); else lista.push(nuevo);
+        abierto = nuevo; cambio(); repintar();
+      }, "principal"));
+
+      lista.forEach(function (item, i) {
+        var d = crear("details");
+        var resumen = crear("summary", item[campo.titulo] || "(sin título)");
+        d.append(resumen);
+        d.open = item === abierto;
+        campo.campos.forEach(function (c) { d.append(pintarCampo(c, item)); });
+        d.addEventListener("input", function () { resumen.textContent = item[campo.titulo] || "(sin título)"; });
+
+        var acciones = crear("div", undefined, "fila");
+        var subir = boton("↑ Subir", function () { mover(i, -1); });
+        var bajar = boton("↓ Bajar", function () { mover(i, 1); });
+        subir.disabled = i === 0;
+        bajar.disabled = i === lista.length - 1;
+        acciones.append(subir, bajar, boton("Borrar", function () {
+          if (confirm("¿Borrar «" + (item[campo.titulo] || "sin título") + "»?")) { lista.splice(i, 1); cambio(); repintar(); }
+        }, "borrar"));
+        d.append(acciones);
+        fs.append(d);
+      });
+    }
+    repintar();
+    return fs;
+  }
+
+  function pintar() {
+    $("pestanas").replaceChildren();
+    Object.keys(ARCHIVOS).forEach(function (id) {
+      var b = boton(ARCHIVOS[id].nombre + (pendiente[id] ? " •" : ""), function () { actual = id; mensaje(""); pintar(); });
+      b.setAttribute("aria-pressed", id === actual);
+      $("pestanas").append(b);
+    });
+    $("descargar").disabled = !datos[actual];
+    var editor = $("editor");
+    editor.replaceChildren();
+    if (!datos[actual]) {
+      editor.append(crear("p", "Pulsa «Abrir archivo .json» y elige content/" + actual + ".json. Puedes seleccionar los cuatro a la vez.", "suave"));
+      return;
+    }
+    ARCHIVOS[actual].campos.forEach(function (c) { editor.append(pintarCampo(c, datos[actual])); });
+  }
+
+  /* ---------- Abrir, validar y descargar ---------- */
+  // Reconoce el archivo por su contenido, aunque se llame "noticias (1).json"
+  function detectar(json) {
+    if (!json || typeof json !== "object") return null;
+    if (Array.isArray(json.noticias)) return "noticias";
+    if (Array.isArray(json.entradas)) return "wiki";
+    if (Array.isArray(json.preguntas)) return "faq";
+    if ("enlaceRoblox" in json) return "config";
+    return null;
+  }
+
+  $("abrir").onchange = function () {
+    var archivos = Array.from(this.files);
+    this.value = "";
+    var errores = [];
+    Promise.all(archivos.map(function (f) {
+      return f.text().then(function (texto) {
+        var json = JSON.parse(texto.replace(/^\uFEFF/, ""));
+        var tipo = detectar(json);
+        if (!tipo) throw new Error("no es un archivo de Blacktide");
+        if (pendiente[tipo] && !confirm("Tienes cambios sin descargar en «" + ARCHIVOS[tipo].nombre + "». ¿Sustituirlos por el archivo?")) return;
+        datos[tipo] = json;
+        delete pendiente[tipo];
+        actual = tipo;
+      }).catch(function (e) { errores.push(f.name + ": " + e.message); });
+    })).then(function () {
+      guardarBorrador();
+      pintar();
+      mensaje(errores.length ? "No se pudo abrir:\n" + errores.join("\n") : "Archivo cargado. Edita y después descarga.");
+    });
+  };
+
+  $("vacio").onclick = function () {
+    if (!confirm("Vas a crear un archivo VACÍO. Si sustituyes el de tu web por este, perderás lo anterior. ¿Continuar?")) return;
+    datos[actual] = actual === "wiki"
+      ? { categorias: ["Armas", "Ítems", "Criaturas", "Mapas", "Códigos", "Mecánicas"], rarezas: [], entradas: [] }
+      : actual === "config" ? { enlaceRoblox: "" } : actual === "faq" ? { preguntas: [] } : { noticias: [] };
+    cambio();
+    pintar();
+  };
+
+  function faltantes(campos, obj, donde, errores) {
+    campos.forEach(function (c) {
+      if (c.req && !String(obj[c.k] || "").trim()) errores.push(donde + ": falta «" + c.n + "»");
+      if (c.t === "lista") (obj[c.k] || []).forEach(function (item, i) {
+        faltantes(c.campos, item, c.n + " nº " + (i + 1), errores);
+      });
+    });
+    return errores;
+  }
+
+  $("descargar").onclick = function () {
+    var errores = faltantes(ARCHIVOS[actual].campos, datos[actual], "General", []);
+    if (errores.length) return mensaje("Antes de descargar, completa:\n" + errores.join("\n"));
+    var blob = new Blob([JSON.stringify(datos[actual], null, 2) + "\n"], { type: "application/json" });
+    var a = crear("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = actual + ".json";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    delete pendiente[actual];
+    guardarBorrador();
+    pintar();
+    mensaje("Descargado " + actual + ".json. Cópialo en la carpeta content y sustituye el antiguo.\nSi se llama «" + actual + " (1).json», renómbralo.");
+  };
+
+  /* ---------- Recuperar borrador ---------- */
+  try {
+    var b = JSON.parse(localStorage.getItem("blacktide-borrador"));
+    if (b && b.pendiente && Object.keys(b.pendiente).length &&
+        confirm("Hay cambios sin descargar de la última vez. ¿Recuperarlos?")) {
+      Object.keys(b.pendiente).forEach(function (id) {
+        if (ARCHIVOS[id] && b.datos[id]) { datos[id] = b.datos[id]; pendiente[id] = true; actual = id; }
+      });
+    }
+  } catch (e) {}
+  pintar();
+})();
+</script>
+</body>
+</html>

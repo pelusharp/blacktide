@@ -1,0 +1,50 @@
+{
+  "nombre": "Blacktide",
+  "eslogan": "La marea no perdona.",
+  "tituloPestana": "Blacktide · Web de la comunidad",
+  "descripcion": "Noticias, wiki y preguntas frecuentes de Blacktide, un juego de Roblox.",
+  "enlaceRoblox": "https://www.roblox.com/games/0000000000/Blacktide",
+  "imagenes": {
+    "logo": "img/logo.svg",
+    "banner": "img/banner.svg",
+    "bannerTexto": "Un faro sobre un mar oscuro"
+  },
+  "hero": {
+    "etiqueta": "Un juego de Roblox",
+    "descripcion": "Zarpa hacia aguas que no salen en ningún mapa. Explora, pesca reliquias y sobrevive a lo que despierta cuando sube la marea negra.",
+    "botonJugar": "Jugar en Roblox",
+    "botonNoticias": "Ver novedades"
+  },
+  "menu": {
+    "inicio": "Inicio",
+    "noticias": "Noticias",
+    "wiki": "Wiki",
+    "faq": "FAQ",
+    "comunidad": "Comunidad"
+  },
+  "secciones": {
+    "noticias": { "titulo": "Noticias y parches", "subtitulo": "Lo último que ha traído la marea." },
+    "wiki": { "titulo": "Wiki del navegante", "subtitulo": "Armas, ítems, criaturas, mapas, códigos y mecánicas." },
+    "faq": { "titulo": "Preguntas frecuentes", "subtitulo": "Antes de zarpar." },
+    "comunidad": { "titulo": "Comunidad", "subtitulo": "Únete a la tripulación." }
+  },
+  "textos": {
+    "menuMovil": "Menú",
+    "buscador": "Buscar en la wiki…",
+    "todas": "Todas",
+    "sinResultados": "No hay nada con ese nombre en estas aguas.",
+    "resultados": "entradas",
+    "verAnteriores": "Ver parches anteriores",
+    "version": "Versión",
+    "codigo": "Código",
+    "copiar": "Copiar",
+    "copiado": "¡Copiado!"
+  },
+  "redes": [
+    { "nombre": "Discord", "url": "https://discord.gg/TU-INVITACION", "descripcion": "Habla con otros jugadores y reporta errores." },
+    { "nombre": "YouTube", "url": "https://www.youtube.com/@TU-CANAL", "descripcion": "Tráilers y adelantos." },
+    { "nombre": "X (Twitter)", "url": "https://x.com/TU-CUENTA", "descripcion": "Avisos rápidos de actualizaciones." }
+  ],
+  "avisoLegal": "Blacktide es un proyecto independiente y esta web es de su comunidad. No está afiliada, patrocinada ni respaldada oficialmente por Roblox Corporation. Roblox es una marca de Roblox Corporation.",
+  "pie": "© 2026 Blacktide"
+}

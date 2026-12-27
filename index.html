@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Estas líneas son las que se ven al compartir el enlace. Cámbialas aquí si quieres. -->
+  <title>Blacktide · Web de la comunidad</title>
+  <meta name="description" content="Noticias, wiki y preguntas frecuentes de Blacktide, un juego de Roblox.">
+  <meta property="og:title" content="Blacktide">
+  <meta property="og:description" content="Noticias, wiki y preguntas frecuentes de Blacktide.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a class="marca" href="#inicio" data-texto="nombre">Blacktide</a>
+      <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu" data-texto="textos.menuMovil">Menú</button>
+      <nav id="menu" class="menu">
+        <a href="#inicio" data-texto="menu.inicio">Inicio</a>
+        <a href="#noticias" data-texto="menu.noticias">Noticias</a>
+        <a href="#wiki" data-texto="menu.wiki">Wiki</a>
+        <a href="#faq" data-texto="menu.faq">FAQ</a>
+        <a href="#comunidad" data-texto="menu.comunidad">Comunidad</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <p id="aviso-carga" class="aviso-carga" hidden></p>
+    <noscript><p class="aviso-carga">Activa JavaScript para ver el contenido.</p></noscript>
+
+    <section id="inicio" class="hero">
+      <img id="banner" class="hero-banner" alt="">
+      <div class="contenedor hero-texto">
+        <p class="etiqueta-hero" data-texto="hero.etiqueta"></p>
+        <h1><img id="logo" class="hero-logo" alt="" hidden><span data-texto="nombre">Blacktide</span></h1>
+        <p class="eslogan" data-texto="eslogan"></p>
+        <p class="hero-descripcion" data-texto="hero.descripcion"></p>
+        <div class="botones">
+          <a id="boton-jugar" class="boton boton-principal" target="_blank" rel="noopener" data-texto="hero.botonJugar">Jugar en Roblox</a>
+          <a class="boton" href="#noticias" data-texto="hero.botonNoticias">Ver novedades</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="noticias" class="seccion">
+      <div class="contenedor">
+        <h2 data-texto="secciones.noticias.titulo">Noticias</h2>
+        <p class="subtitulo" data-texto="secciones.noticias.subtitulo"></p>
+        <div id="lista-noticias" class="noticias"></div>
+        <button id="ver-anteriores" class="boton" type="button" hidden data-texto="textos.verAnteriores"></button>
+      </div>
+    </section>
+
+    <section id="wiki" class="seccion seccion-alt">
+      <div class="contenedor">
+        <h2 data-texto="secciones.wiki.titulo">Wiki</h2>
+        <p class="subtitulo" data-texto="secciones.wiki.subtitulo"></p>
+        <input id="buscador" class="buscador" type="search" autocomplete="off">
+        <div id="filtros" class="filtros"></div>
+        <p id="contador" class="contador" aria-live="polite"></p>
+        <div id="lista-wiki" class="rejilla"></div>
+      </div>
+    </section>
+
+    <section id="faq" class="seccion">
+      <div class="contenedor estrecho">
+        <h2 data-texto="secciones.faq.titulo">FAQ</h2>
+        <p class="subtitulo" data-texto="secciones.faq.subtitulo"></p>
+        <div id="lista-faq"></div>
+      </div>
+    </section>
+
+    <section id="comunidad" class="seccion seccion-alt">
+      <div class="contenedor">
+        <h2 data-texto="secciones.comunidad.titulo">Comunidad</h2>
+        <p class="subtitulo" data-texto="secciones.comunidad.subtitulo"></p>
+        <div id="lista-redes" class="rejilla"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p data-texto="pie">© Blacktide</p>
+      <!-- El aviso está también escrito aquí para que se vea aunque falle la carga. -->
+      <p class="aviso-legal" data-texto="avisoLegal">Proyecto de la comunidad de Blacktide. No está afiliado oficialmente con Roblox Corporation.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

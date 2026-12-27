@@ -1,0 +1,40 @@
+{
+  "noticias": [
+    {
+      "titulo": "La Fosa del Eco ya está abierta",
+      "fecha": "2026-12-18",
+      "version": "0.4.0",
+      "etiquetas": ["Actualización", "Mapa nuevo"],
+      "resumen": "Una nueva zona profunda, una criatura que escucha y recompensas para quien vuelva a la superficie.",
+      "imagen": "",
+      "cambios": [
+        "Nuevo mapa: Fosa del Eco.",
+        "Nueva criatura: el Oyente Abisal.",
+        "La linterna de aceite ahora ilumina un 15 % más.",
+        "Corregido: algunos barcos se quedaban atascados en el muelle."
+      ]
+    },
+    {
+      "titulo": "Parche de equilibrio y rendimiento",
+      "fecha": "2026-11-29",
+      "version": "0.3.2",
+      "etiquetas": ["Parche", "Equilibrio"],
+      "resumen": "Ajustes al arpón y mejoras para móviles.",
+      "imagen": "",
+      "cambios": [
+        "El arpón oxidado recarga más rápido.",
+        "Menos tirones en móviles de gama baja.",
+        "Corregido un error al guardar el inventario."
+      ]
+    },
+    {
+      "titulo": "Bienvenidos a Blacktide",
+      "fecha": "2026-11-01",
+      "version": "0.3.0",
+      "etiquetas": ["Anuncio"],
+      "resumen": "Abrimos la web de la comunidad con noticias, wiki y preguntas frecuentes.",
+      "imagen": "",
+      "cambios": ["Primera versión de la web."]
+    }
+  ]
+}

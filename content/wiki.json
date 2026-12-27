@@ -1,0 +1,74 @@
+{
+  "categorias": ["Armas", "Ítems", "Criaturas", "Mapas", "Códigos", "Mecánicas"],
+  "rarezas": [
+    { "nombre": "Común", "color": "#9fb3bd" },
+    { "nombre": "Raro", "color": "#4fd8e0" },
+    { "nombre": "Épico", "color": "#a98cf0" },
+    { "nombre": "Legendario", "color": "#d6b25e" }
+  ],
+  "entradas": [
+    {
+      "nombre": "Arpón oxidado",
+      "categoria": "Armas",
+      "rareza": "Común",
+      "descripcion": "El primer arma de todo marinero. Lento, pero fiable.",
+      "estadisticas": [ { "nombre": "Daño", "valor": "20" }, { "nombre": "Recarga", "valor": "2,5 s" } ],
+      "codigo": "",
+      "imagen": ""
+    },
+    {
+      "nombre": "Hoja de marea",
+      "categoria": "Armas",
+      "rareza": "Legendario",
+      "descripcion": "Forjada con restos de un naufragio. Brilla cuando hay algo cerca.",
+      "estadisticas": [ { "nombre": "Daño", "valor": "65" }, { "nombre": "Alcance", "valor": "Medio" } ],
+      "codigo": "",
+      "imagen": ""
+    },
+    {
+      "nombre": "Linterna de aceite",
+      "categoria": "Ítems",
+      "rareza": "Raro",
+      "descripcion": "Ahuyenta a las criaturas pequeñas mientras tenga aceite.",
+      "estadisticas": [ { "nombre": "Duración", "valor": "90 s" } ],
+      "codigo": "",
+      "imagen": ""
+    },
+    {
+      "nombre": "Oyente Abisal",
+      "categoria": "Criaturas",
+      "rareza": "Épico",
+      "descripcion": "Es ciego. Si te quedas quieto y en silencio, pasará de largo.",
+      "estadisticas": [ { "nombre": "Vida", "valor": "800" }, { "nombre": "Zona", "valor": "Fosa del Eco" } ],
+      "codigo": "",
+      "imagen": ""
+    },
+    {
+      "nombre": "Fosa del Eco",
+      "categoria": "Mapas",
+      "rareza": "",
+      "descripcion": "Una grieta bajo el arrecife donde cada sonido vuelve dos veces.",
+      "estadisticas": [ { "nombre": "Dificultad", "valor": "Alta" } ],
+      "codigo": "",
+      "imagen": ""
+    },
+    {
+      "nombre": "Código de ejemplo",
+      "categoria": "Códigos",
+      "rareza": "",
+      "descripcion": "Sustitúyelo por un código real que se canjee dentro del juego.",
+      "estadisticas": [ { "nombre": "Recompensa", "valor": "Ejemplo" } ],
+      "codigo": "EJEMPLO-MAREA",
+      "imagen": ""
+    },
+    {
+      "nombre": "Marea negra",
+      "categoria": "Mecánicas",
+      "rareza": "",
+      "descripcion": "Cada cierto tiempo sube la marea: la visibilidad baja y aparecen criaturas más fuertes y mejores recompensas.",
+      "estadisticas": [],
+      "codigo": "",
+      "imagen": ""
+    }
+  ]
+}
